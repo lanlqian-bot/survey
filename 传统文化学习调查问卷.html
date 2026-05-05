@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中学生传统文化学习体验与AI应用意向调查</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f5; color: #2c2c2a; line-height: 1.7; }
+.container { max-width: 640px; margin: 0 auto; background: #fff; min-height: 100vh; }
+.survey-header { background: #534AB7; color: #fff; padding: 40px 24px 32px; text-align: center; }
+.survey-header h1 { font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+.survey-header p { font-size: 13px; opacity: 0.85; }
+.progress-bar { height: 3px; background: #AFA9EC; }
+.progress-fill { height: 100%; background: #fff; transition: width 0.3s ease; width: 0%; }
+.content { padding: 24px; }
+.page { display: none; }
+.page.active { display: block; }
+.page-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; color: #26215C; }
+.page-subtitle { font-size: 12px; color: #888; margin-bottom: 20px; }
+.question { margin-bottom: 24px; }
+.question-text { font-size: 14px; font-weight: 500; margin-bottom: 10px; color: #2c2c2a; }
+.question-text .required { color: #E24B4A; margin-left: 2px; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option-label { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid #e0e0e0; border-radius: 8px; cursor: pointer; transition: all 0.15s; font-size: 13px; }
+.option-label:hover { border-color: #534AB7; background: #EEEDFE; }
+.option-label.selected { border-color: #534AB7; background: #EEEDFE; }
+.option-label input { display: none; }
+.radio-dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #ccc; flex-shrink: 0; position: relative; transition: all 0.15s; }
+.option-label.selected .radio-dot { border-color: #534AB7; }
+.option-label.selected .radio-dot::after { content: ''; position: absolute; top: 3px; left: 3px; width: 8px; height: 8px; border-radius: 50%; background: #534AB7; }
+.check-box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #ccc; flex-shrink: 0; position: relative; transition: all 0.15s; }
+.option-label.selected .check-box { border-color: #534AB7; background: #534AB7; }
+.option-label.selected .check-box::after { content: ''; position: absolute; top: 2px; left: 5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.text-input { width: 100%; padding: 10px 14px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 13px; font-family: inherit; resize: vertical; min-height: 60px; transition: border-color 0.15s; }
+.text-input:focus { outline: none; border-color: #534AB7; }
+.max-select-hint { font-size: 11px; color: #888; margin-top: 4px; }
+.btn-row { display: flex; gap: 12px; margin-top: 32px; }
+.btn { flex: 1; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: opacity 0.15s; text-align: center; }
+.btn:hover { opacity: 0.85; }
+.btn-primary { background: #534AB7; color: #fff; }
+.btn-secondary { background: #f1f1f1; color: #555; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.thank-page { text-align: center; padding: 60px 24px; }
+.thank-page .icon { font-size: 48px; margin-bottom: 16px; }
+.thank-page h2 { font-size: 18px; font-weight: 500; color: #26215C; margin-bottom: 8px; }
+.thank-page p { font-size: 13px; color: #888; margin-bottom: 24px; }
+.admin-section { display: none; padding: 24px; border-top: 1px solid #eee; }
+.admin-section.visible { display: block; }
+.admin-btn { background: #f1f1f1; border: 1px solid #ddd; padding: 8px 16px; border-radius: 8px; font-size: 12px; cursor: pointer; color: #666; }
+.admin-btn:hover { background: #e5e5e5; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; }
+.stat-card { background: #f9f9f9; border-radius: 8px; padding: 12px; text-align: center; }
+.stat-card .number { font-size: 24px; font-weight: 500; color: #534AB7; }
+.stat-card .label { font-size: 11px; color: #888; margin-top: 4px; }
+.chart-row { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+.chart-item { background: #f9f9f9; border-radius: 8px; padding: 12px; }
+.chart-item h4 { font-size: 13px; font-weight: 500; margin-bottom: 8px; color: #2c2c2a; }
+.bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.bar-label { font-size: 12px; color: #666; min-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { flex: 1; height: 20px; background: #e8e8e8; border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; background: #7F77DD; transition: width 0.5s ease; min-width: 2px; }
+.bar-count { font-size: 12px; color: #888; min-width: 36px; text-align: right; }
+.page-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 20px; }
+.page-dot { width: 8px; height: 8px; border-radius: 50%; background: #ddd; }
+.page-dot.active { background: #534AB7; }
+.page-dot.done { background: #AFA9EC; }
+.footer-admin { text-align: center; padding: 16px; border-top: 1px solid #eee; }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="survey-header">
+<h1>中学生传统文化学习体验<br>与AI应用意向调查</h1>
+<p>匿名问卷 | 约3分钟 | 数据仅用于模拟政协提案研究</p>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="content">
+<div class="page-dots" id="pageDots"></div>
+
+<div class="page active" id="page0">
+<div class="page-title">基本信息</div>
+<div class="page-subtitle">了解你的基本背景（匿名填写）</div>
+<div class="question">
+<div class="question-text">1. 你的年级是？<span class="required">*</span></div>
+<div class="options" id="q1">
+<label class="option-label" data-value="初一"><span class="radio-dot"></span>初一</label>
+<label class="option-label" data-value="初二"><span class="radio-dot"></span>初二</label>
+<label class="option-label" data-value="初三"><span class="radio-dot"></span>初三</label>
+<label class="option-label" data-value="高一"><span class="radio-dot"></span>高一</label>
+<label class="option-label" data-value="高二"><span class="radio-dot"></span>高二</label>
+<label class="option-label" data-value="高三"><span class="radio-dot"></span>高三</label>
+</div>
+</div>
+<div class="question">
+<div class="question-text">2. 你的性别是？<span class="required">*</span></div>
+<div class="options" id="q2">
+<label class="option-label" data-value="男"><span class="radio-dot"></span>男</label>
+<label class="option-label" data-value="女"><span class="radio-dot"></span>女</label>
+</div>
+</div>
+</div>
+
+<div class="page" id="page1">
+<div class="page-title">传统文化学习现状</div>
+<div class="page-subtitle">了解你在学校学习传统文化的情况</div>
+<div class="question">
+<div class="question-text">3. 你在学校主要通过哪些方式学习中华优秀传统文化？（多选）<span class="required">*</span></div>
+<div class="options" data-multi="true" id="q3">
+<label class="option-label" data-value="语文课本中的古诗文"><span class="check-box"></span>语文课本中的古诗文</label>
+<label class="option-label" data-value="历史课上的文化专题"><span class="check-box"></span>历史课上的文化专题</label>
+<label class="option-label" data-value="学校组织的传统文化活动（书法、经典诵读等）"><span class="check-box"></span>学校组织的传统文化活动（如书法、经典诵读等）</label>
+<label class="option-label" data-value="综合实践课或校本课程"><span class="check-box"></span>综合实践课或校本课程</label>
+<label class="option-label" data-value="课外自主了解（书籍、纪录片、网络等）"><span class="check-box"></span>课外自主了解（书籍、纪录片、网络等）</label>
+<label class="option-label" data-value="几乎没有接触"><span class="check-box"></span>几乎没有接触</label>
+</div>
+</div>
+<div class="question">
+<div class="question-text">4. 你对目前学校传统文化教学方式的整体感受是？<span class="required">*</span></div>
+<div class="options" id="q4">
+<label class="option-label" data-value="非常有趣，很吸引我"><span class="radio-dot"></span>非常有趣，很吸引我</label>
+<label class="option-label" data-value="还行，但可以更有趣"><span class="radio-dot"></span>还行，但可以更有趣</label>
+<label class="option-label" data-value="比较枯燥，不太吸引我"><span class="radio-dot"></span>比较枯燥，不太吸引我</label>
+<label class="option-label" data-value="很无聊，没兴趣"><span class="radio-dot"></span>很无聊，没兴趣</label>
+</div>
+</div>
+<div class="question">
+<div class="question-text">5. 你觉得学校传统文化学习中最缺的是什么？（选填）</div>
+<textarea class="text-input" id="q5" placeholder="比如：互动体验不够、内容太抽象、缺乏实践活动……"></textarea>
+</div>
+</div>
+
+<div class="page" id="page2">
+<div class="page-title">AI工具使用情况</div>
+<div class="page-subtitle">了解你对AI工具的熟悉程度</div>
+<div class="question">
+<div class="question-text">6. 你日常是否使用过AI工具（如AI对话助手、AI绘画、AI写作等）？<span class="required">*</span></div>
+<div class="options" id="q6">
+<label class="option-label" data-value="经常使用，比较熟悉"><span class="radio-dot"></span>经常使用，比较熟悉</label>
+<label class="option-label" data-value="偶尔使用，了解一些"><span class="radio-dot"></span>偶尔使用，了解一些</label>
+<label class="option-label" data-value="听说过，但很少使用"><span class="radio-dot"></span>听说过，但很少使用</label>
+<label class="option-label" data-value="完全不了解"><span class="radio-dot"></span>完全不了解</label>
+</div>
+</div>
+<div class="question">
+<div class="question-text">7. 如果使用过AI工具，你主要用来做什么？（多选）</div>
+<div class="options" data-multi="true" id="q7">
+<label class="option-label" data-value="辅助学习（查资料、解题等）"><span class="check-box"></span>辅助学习（查资料、解题等）</label>
+<label class="option-label" data-value="娱乐（聊天、生成图片等）"><span class="check-box"></span>娱乐（聊天、生成图片等）</label>
+<label class="option-label" data-value="创作内容（写文章、画画等）"><span class="check-box"></span>创作内容（写文章、画画等）</label>
+</div>
+</div>
+</div>
+
+<div class="page" id="page3">
+<div class="page-title">"AI+传统文化"学习意向</div>
+<div class="page-subtitle">了解你对用AI学习传统文化的看法</div>
+<div class="question">
+<div class="question-text">8. 如果学校开设"用AI工具学习传统文化"的课程或活动，你的态度是？<span class="required">*</span></div>
+<div class="options" id="q8">
+<label class="option-label" data-value="非常期待，很想参加"><span class="radio-dot"></span>非常期待，很想参加</label>
+<label class="option-label" data-value="比较感兴趣，愿意尝试"><span class="radio-dot"></span>比较感兴趣，愿意尝试</label>
+<label class="option-label" data-value="无所谓，看情况"><span class="radio-dot"></span>无所谓，看情况</label>
+<label class="option-label" data-value="不太感兴趣"><span class="radio-dot"></span>不太感兴趣</label>
+</div>
+</div>
+<div class="question">
+<div class="question-text">9. 以下哪些"AI+传统文化"学习方式最吸引你？（最多选3项）<span class="required">*</span></div>
+<div class="max-select-hint">还可选择 <span id="q9remaining">3</span> 项</div>
+<div class="options" data-multi="true" data-max="3" id="q9">
+<label class="option-label" data-value="AI生成古诗词意境画面，帮助理解诗文"><span class="check-box"></span>AI生成古诗词意境画面，帮助理解诗文</label>
+<label class="option-label" data-value="AI辅助书法练习（笔画分析、字体生成等）"><span class="check-box"></span>AI辅助书法练习（笔画分析、字体生成等）</label>
+<label class="option-label" data-value="AI合成传统音乐，感受民族音乐魅力"><span class="check-box"></span>AI合成传统音乐，感受民族音乐魅力</label>
+<label class="option-label" data-value="AI还原历史场景（VR/AR沉浸式体验古代建筑、礼仪）"><span class="check-box"></span>AI还原历史场景（VR/AR沉浸式体验古代建筑、礼仪）</label>
+<label class="option-label" data-value="AI辅助非遗手工艺学习（剪纸纹样设计、扎染色彩模拟）"><span class="check-box"></span>AI辅助非遗手工艺学习（剪纸纹样设计、扎染色彩模拟）</label>
+<label class="option-label" data-value="AI生成传统故事动画或短视频"><span class="check-box"></span>AI生成传统故事动画或短视频</label>
+<label class="option-label" data-value="AI辅助文言文翻译和理解"><span class="check-box"></span>AI辅助文言文翻译和理解</label>
+</div>
+</div>
+</div>
+
+<div class="page" id="page4">
+<div class="page-title">你的看法</div>
+<div class="page-subtitle">最后两道题，帮助我们了解你的想法</div>
+<div class="question">
+<div class="question-text">10. 你认为用AI技术学习传统文化，最大的好处可能是？（多选）<span class="required">*</span></div>
+<div class="options" data-multi="true" id="q10">
+<label class="option-label" data-value="更直观、更有趣，容易产生兴趣"><span class="check-box"></span>更直观、更有趣，容易产生兴趣</label>
+<label class="option-label" data-value="可以亲手创作，参与感更强"><span class="check-box"></span>可以亲手创作，参与感更强</label>
+<label class="option-label" data-value="能学到AI技术，一举两得"><span class="check-box"></span>能学到AI技术，一举两得</label>
+<label class="option-label" data-value="对传统文化的理解会更深刻"><span class="check-box"></span>对传统文化的理解会更深刻</label>
+</div>
+</div>
+<div class="question">
+<div class="question-text">11. 你认为用AI技术学习传统文化，最大的担忧可能是？（多选）<span class="required">*</span></div>
+<div class="options" data-multi="true" id="q11">
+<label class="option-label" data-value="AI生成的内容不准确，可能误导学习"><span class="check-box"></span>AI生成的内容不准确，可能误导学习</label>
+<label class="option-label" data-value="过度依赖AI，反而减少了自己思考"><span class="check-box"></span>过度依赖AI，反而减少了自己思考</label>
+<label class="option-label" data-value="学校设备条件不允许"><span class="check-box"></span>学校设备条件不允许</label>
+<label class="option-label" data-value="老师不会教，用不起来"><span class="check-box"></span>老师不会教，用不起来</label>
+<label class="option-label" data-value="没有什么担忧"><span class="check-box"></span>没有什么担忧</label>
+</div>
+</div>
+<div class="question">
+<div class="question-text">12. 如果让你设计一堂"AI+传统文化"的课，你最想学什么、怎么学？（选填）</div>
+<textarea class="text-input" id="q12" placeholder="发挥你的想象力，说说你的想法吧！"></textarea>
+</div>
+</div>
+
+<div class="page" id="pageThank" style="display:none;">
+<div class="thank-page">
+<div class="icon" style="font-size:48px;color:#534AB7;">&#10003;</div>
+<h2>感谢你的参与！</h2>
+<p>你的回答对我的模拟政协提案研究非常重要。<br>问卷匿名，数据仅用于学术研究。</p>
+</div>
+</div>
+
+<div class="btn-row" id="btnRow">
+<button class="btn btn-secondary" id="btnPrev" onclick="prevPage()" style="display:none;">上一页</button>
+<button class="btn btn-primary" id="btnNext" onclick="nextPage()">下一页</button>
+</div>
+</div>
+
+<div class="footer-admin">
+<button class="admin-btn" onclick="toggleAdmin()">管理数据（仅研究者可见）</button>
+</div>
+
+<div class="admin-section" id="adminSection">
+<h3 style="font-size:14px;font-weight:500;margin-bottom:12px;">数据统计</h3>
+<div class="stats-grid">
+<div class="stat-card"><div class="number" id="totalCount">0</div><div class="label">总提交数</div></div>
+<div class="stat-card"><div class="number" id="todayCount">0</div><div class="label">今日提交</div></div>
+</div>
+<div id="chartsArea"></div>
+<div style="margin-top:16px;display:flex;gap:8px;">
+<button class="admin-btn" onclick="exportCSV()">导出CSV数据</button>
+<button class="admin-btn" onclick="clearData()">清空所有数据</button>
+</div>
+</div>
+</div>
+
+<script>
+var currentPage = 0;
+var totalPages = 5;
+var answers = {};
+
+function init() {
+  renderDots();
+  updateProgress();
+  bindOptions();
+}
+
+function renderDots() {
+  var dots = document.getElementById('pageDots');
+  dots.innerHTML = '';
+  for (var i = 0; i < totalPages; i++) {
+    var dot = document.createElement('div');
+    dot.className = 'page-dot' + (i === currentPage ? ' active' : '') + (i < currentPage ? ' done' : '');
+    dots.appendChild(dot);
+  }
+}
+
+function updateProgress() {
+  var pct = ((currentPage + 1) / totalPages * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function bindOptions() {
+  document.querySelectorAll('.option-label').forEach(function(label) {
+    label.addEventListener('click', function() {
+      var parent = this.closest('.options');
+      var qid = parent.id;
+      var value = this.getAttribute('data-value');
+      var isMulti = parent.getAttribute('data-multi') === 'true';
+      var maxSel = parseInt(parent.getAttribute('data-max') || '99');
+
+      if (isMulti) {
+        if (this.classList.contains('selected')) {
+          this.classList.remove('selected');
+          if (answers[qid]) {
+            var idx = answers[qid].indexOf(value);
+            if (idx > -1) answers[qid].splice(idx, 1);
+          }
+        } else {
+          var currentCount = (answers[qid] || []).length;
+          if (currentCount >= maxSel) return;
+          this.classList.add('selected');
+          if (!answers[qid]) answers[qid] = [];
+          answers[qid].push(value);
+        }
+        if (maxSel < 99) {
+          var remaining = maxSel - (answers[qid] || []).length;
+          document.getElementById(qid + 'remaining').textContent = remaining;
+        }
+      } else {
+        parent.querySelectorAll('.option-label').forEach(function(l) { l.classList.remove('selected'); });
+        this.classList.add('selected');
+        answers[qid] = value;
+      }
+    });
+  });
+}
+
+function validatePage(page) {
+  if (page === 0) {
+    if (!answers.q1 || !answers.q2) { alert('请完成本页所有必答题'); return false; }
+  }
+  if (page === 1) {
+    if (!answers.q3 || answers.q3.length === 0 || !answers.q4) { alert('请完成本页所有必答题'); return false; }
+  }
+  if (page === 3) {
+    if (!answers.q8 || !answers.q9 || answers.q9.length === 0) { alert('请完成本页所有必答题'); return false; }
+  }
+  if (page === 4) {
+    if (!answers.q10 || answers.q10.length === 0 || !answers.q11 || answers.q11.length === 0) { alert('请完成本页所有必答题'); return false; }
+  }
+  return true;
+}
+
+function nextPage() {
+  if (currentPage === totalPages - 1) {
+    submitSurvey();
+    return;
+  }
+  if (!validatePage(currentPage)) return;
+  document.getElementById('page' + currentPage).classList.remove('active');
+  currentPage++;
+  document.getElementById('page' + currentPage).classList.add('active');
+  document.getElementById('btnPrev').style.display = 'inline-block';
+  if (currentPage === totalPages - 1) {
+    document.getElementById('btnNext').textContent = '提交问卷';
+    document.getElementById('btnNext').style.background = '#1D9E75';
+  }
+  renderDots();
+  updateProgress();
+  window.scrollTo(0, 0);
+}
+
+function prevPage() {
+  document.getElementById('page' + currentPage).classList.remove('active');
+  currentPage--;
+  document.getElementById('page' + currentPage).classList.add('active');
+  if (currentPage === 0) document.getElementById('btnPrev').style.display = 'none';
+  document.getElementById('btnNext').textContent = '下一页';
+  document.getElementById('btnNext').style.background = '#534AB7';
+  renderDots();
+  updateProgress();
+  window.scrollTo(0, 0);
+}
+
+function submitSurvey() {
+  if (!validatePage(4)) return;
+  answers.q5 = document.getElementById('q5').value || '';
+  answers.q12 = document.getElementById('q12').value || '';
+  answers.timestamp = new Date().toISOString();
+
+  var stored = JSON.parse(localStorage.getItem('survey_data') || '[]');
+  stored.push(answers);
+  localStorage.setItem('survey_data', JSON.stringify(stored));
+
+  document.getElementById('page' + currentPage).classList.remove('active');
+  document.getElementById('btnRow').style.display = 'none';
+  document.getElementById('pageDots').style.display = 'none';
+  document.getElementById('pageThank').style.display = 'block';
+  document.getElementById('progressFill').style.width = '100%';
+  window.scrollTo(0, 0);
+}
+
+function toggleAdmin() {
+  var el = document.getElementById('adminSection');
+  el.classList.toggle('visible');
+  if (el.classList.contains('visible')) renderStats();
+}
+
+function renderStats() {
+  var data = JSON.parse(localStorage.getItem('survey_data') || '[]');
+  document.getElementById('totalCount').textContent = data.length;
+  var today = new Date().toISOString().slice(0, 10);
+  var todayData = data.filter(function(d) { return d.timestamp && d.timestamp.slice(0, 10) === today; });
+  document.getElementById('todayCount').textContent = todayData.length;
+
+  if (data.length === 0) {
+    document.getElementById('chartsArea').innerHTML = '<p style="font-size:12px;color:#888;">暂无数据</p>';
+    return;
+  }
+
+  var charts = [
+    { title: 'Q4 教学方式感受', qid: 'q4', options: ['非常有趣，很吸引我', '还行，但可以更有趣', '比较枯燥，不太吸引我', '很无聊，没兴趣'] },
+    { title: 'Q6 AI工具使用情况', qid: 'q6', options: ['经常使用，比较熟悉', '偶尔使用，了解一些', '听说过，但很少使用', '完全不了解'] },
+    { title: 'Q8 对AI+传统文化的态度', qid: 'q8', options: ['非常期待，很想参加', '比较感兴趣，愿意尝试', '无所谓，看情况', '不太感兴趣'] }
+  ];
+
+  var multiCharts = [
+    { title: 'Q9 最吸引的学习方式（Top 5）', qid: 'q9' },
+    { title: 'Q10 AI学习传统文化的最大好处', qid: 'q10' },
+    { title: 'Q11 AI学习传统文化的最大担忧', qid: 'q11' }
+  ];
+
+  var html = '<div class="chart-row">';
+  charts.forEach(function(c) {
+    var counts = {};
+    c.options.forEach(function(o) { counts[o] = 0; });
+    data.forEach(function(d) {
+      var val = d[c.qid];
+      if (val && counts.hasOwnProperty(val)) counts[val]++;
+    });
+    var maxCount = Math.max.apply(null, Object.values(counts));
+    html += '<div class="chart-item"><h4>' + c.title + '</h4>';
+    c.options.forEach(function(opt) {
+      var cnt = counts[opt];
+      var pct = maxCount > 0 ? Math.round(cnt / maxCount * 100) : 0;
+      html += '<div class="bar-row"><span class="bar-label">' + opt + '</span><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div><span class="bar-count">' + cnt + '</span></div>';
+    });
+    html += '</div>';
+  });
+
+  multiCharts.forEach(function(c) {
+    var counts = {};
+    data.forEach(function(d) {
+      var arr = d[c.qid];
+      if (Array.isArray(arr)) arr.forEach(function(v) { counts[v] = (counts[v] || 0) + 1; });
+    });
+    var sorted = Object.entries(counts).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 5);
+    var maxCount = sorted.length > 0 ? sorted[0][1] : 1;
+    html += '<div class="chart-item"><h4>' + c.title + '</h4>';
+    sorted.forEach(function(entry) {
+      var pct = Math.round(entry[1] / maxCount * 100);
+      html += '<div class="bar-row"><span class="bar-label">' + entry[0] + '</span><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div><span class="bar-count">' + entry[1] + '</span></div>';
+    });
+    html += '</div>';
+  });
+
+  html += '</div>';
+  document.getElementById('chartsArea').innerHTML = html;
+}
+
+function exportCSV() {
+  var data = JSON.parse(localStorage.getItem('survey_data') || '[]');
+  if (data.length === 0) { alert('暂无数据可导出'); return; }
+  var headers = ['序号', '提交时间', 'Q1_年级', 'Q2_性别', 'Q3_学习方式', 'Q4_教学感受', 'Q5_最缺什么', 'Q6_AI使用情况', 'Q7_AI用途', 'Q8_参与态度', 'Q9_吸引方式', 'Q10_最大好处', 'Q11_最大担忧', 'Q12_创意想法'];
+  var rows = [headers.join(',')];
+  data.forEach(function(d, i) {
+    var row = [
+      i + 1,
+      d.timestamp || '',
+      d.q1 || '',
+      d.q2 || '',
+      (Array.isArray(d.q3) ? d.q3.join('；')) : (d.q3 || ''),
+      d.q4 || '',
+      (d.q5 || '').replace(/,/g, '，'),
+      d.q6 || '',
+      (Array.isArray(d.q7) ? d.q7.join('；')) : (d.q7 || ''),
+      d.q8 || '',
+      (Array.isArray(d.q9) ? d.q9.join('；')) : (d.q9 || ''),
+      (Array.isArray(d.q10) ? d.q10.join('；')) : (d.q10 || ''),
+      (Array.isArray(d.q11) ? d.q11.join('；')) : (d.q11 || ''),
+      (d.q12 || '').replace(/,/g, '，')
+    ];
+    rows.push(row.map(function(cell) { return '"' + cell + '"'; }).join(','));
+  });
+
+  var BOM = '\uFEFF';
+  var csv = BOM + rows.join('\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = '传统文化AI学习意向调查_数据_' + new Date().toISOString().slice(0, 10) + '.csv';
+  link.click();
+}
+
+function clearData() {
+  if (!confirm('确定要清空所有问卷数据吗？此操作不可恢复！')) return;
+  localStorage.removeItem('survey_data');
+  renderStats();
+  alert('数据已清空');
+}
+
+init();
+</script>
+</body>
+</html>
